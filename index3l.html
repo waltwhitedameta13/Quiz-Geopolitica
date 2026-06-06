@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Guerras & Geopolítica</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --paper: #f5f0e8;
+    --paper-dark: #ede6d6;
+    --red: #8b1a1a;
+    --red-light: #c9392c;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --muted: #6b5f4f;
+    --correct: #1f5c2e;
+    --correct-bg: #d4edda;
+    --wrong: #721c24;
+    --wrong-bg: #f8d7da;
+    --border: rgba(26,22,18,0.15);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(139,26,26,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(184,134,11,0.04) 0%, transparent 50%);
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+    position: relative;
+  }
+
+  .era-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+  }
+
+  h1 span {
+    color: var(--red);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .divider-icon {
+    font-size: 16px;
+    color: var(--gold);
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2.5rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .q-counter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* CATEGORY TAG */
+  .category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--paper-dark);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(26,22,18,0.06);
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--red);
+    border-radius: 2px 0 0 2px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  /* OPTIONS */
+  .options-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 1.8rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 1rem 1.25rem;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: all 0.15s ease;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: #fff;
+    border-color: var(--red);
+    transform: translateX(3px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-dark);
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.15s ease;
+  }
+
+  .option-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    color: #fff;
+  }
+
+  /* EXPLANATION */
+  .explanation {
+    display: none;
+    padding: 1.2rem 1.5rem;
+    background: var(--paper-dark);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 2px 2px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+  }
+
+  .explanation.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .explanation strong {
+    font-weight: 500;
+    color: var(--gold);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.8rem 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .next-btn:hover {
+    background: var(--red);
+    transform: translateY(-1px);
+  }
+
+  .next-btn:active {
+    transform: translateY(0);
+  }
+
+  .next-btn:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* SCORE SCREEN */
+  .score-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+
+  .score-screen.visible {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--red);
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .score-total {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .score-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+  }
+
+  .score-desc {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .score-bar-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .score-pip {
+    width: 32px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--paper-dark);
+    border: 1px solid var(--border);
+  }
+
+  .score-pip.hit {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  .restart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.9rem 2.2rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s ease;
+  }
+
+  .restart-btn:hover {
+    background: var(--red);
+  }
+
+  /* RESULTS TABLE */
+  .results-list {
+    margin-top: 3rem;
+    text-align: left;
+  }
+
+  .results-list h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .result-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #fff;
+    margin-top: 1px;
+  }
+
+  .result-icon.hit { background: var(--correct); }
+  .result-icon.miss { background: var(--wrong); }
+
+  .result-q { flex: 1; line-height: 1.5; color: var(--ink); }
+  .result-q span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-area { animation: fadeIn 0.3s ease; }
+
+  /* INTRO */
+  .intro {
+    text-align: center;
+    padding: 1rem 0 3rem;
+  }
+
+  .intro-stats {
+    display: inline-flex;
+    gap: 2rem;
+    padding: 1.2rem 2rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 2.5rem;
+  }
+
+  .intro-stat {
+    text-align: center;
+  }
+
+  .intro-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--red);
+    display: block;
+  }
+
+  .intro-stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem 2.5rem;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .start-btn:hover {
+    background: var(--red-light);
+    transform: translateY(-2px);
+  }
+
+  .topics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .topic-pill {
+    padding: 5px 14px;
+    background: var(--paper-dark);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="era-label">História & Relações Internacionais</p>
+    <h1>Guerras & <span>Geopolítica</span></h1>
+    <p class="subtitle">Teste seus conhecimentos sobre os conflitos que moldaram o mundo moderno</p>
+    <div class="divider"><span class="divider-icon">✦</span></div>
+  </header>
+
+  <!-- INTRO -->
+  <div class="intro" id="intro-screen">
+    <div class="topics-list">
+      <span class="topic-pill">1ª Guerra Mundial</span>
+      <span class="topic-pill">2ª Guerra Mundial</span>
+      <span class="topic-pill">Guerra Fria</span>
+      <span class="topic-pill">Potências Mundiais</span>
+      <span class="topic-pill">Geopolítica</span>
+    </div>
+    <div class="intro-stats">
+      <div class="intro-stat">
+        <span class="intro-stat-val">20</span>
+        <span class="intro-stat-lbl">Perguntas</span>
+      </div>
+      <div class="intro-stat">
+        <span class="intro-stat-val">5</span>
+        <span class="intro-stat-lbl">Temas</span>
+      </div>
+      <div class="intro-stat">
+        <span class="intro-stat-val">~8</span>
+        <span class="intro-stat-lbl">Minutos</span>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">
+      Iniciar Quiz →
+    </button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-area" style="display:none;">
+    <div class="progress-meta">
+      <span class="q-counter" id="q-counter">Questão 1 de 20</span>
+      <span id="score-live" style="font-size:13px; color:var(--muted);">0 corretas</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div id="quiz-content" class="quiz-area"></div>
+  </div>
+
+  <!-- SCORE -->
+  <div class="score-screen" id="score-screen">
+    <p class="era-label">Resultado Final</p>
+    <div class="score-big" id="score-num">0</div>
+    <p class="score-total" id="score-total-txt">de 20 questões</p>
+    <div class="score-bar-wrap" id="score-pips"></div>
+    <p class="score-msg" id="score-msg"></p>
+    <p class="score-desc" id="score-desc"></p>
+    <button class="restart-btn" onclick="restartQuiz()">↺ Jogar Novamente</button>
+    <div class="results-list" id="results-list"></div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    cat: "1ª Guerra Mundial",
+    q: "O assassinato de qual figura política em Sarajevo, em 1914, foi o estopim da Primeira Guerra Mundial?",
+    opts: ["Czar Nicolau II", "Arquiduque Francisco Ferdinando", "Kaiser Guilherme II", "Lorde Kitchener"],
+    ans: 1,
+    exp: "O arquiduque Francisco Ferdinando, herdeiro do trono austro-húngaro, foi assassinado pelo sérvio Gavrilo Princip em 28 de junho de 1914, desencadeando uma série de declarações de guerra entre as potências europeias."
+  },
+  {
+    cat: "1ª Guerra Mundial",
+    q: "Que nome recebeu o conjunto de alianças formado por Alemanha, Áustria-Hungria e Itália antes da Primeira Guerra Mundial?",
+    opts: ["Tríplice Entente", "Eixo Central", "Tríplice Aliança", "Liga das Nações"],
+    ans: 2,
+    exp: "A Tríplice Aliança reunia Alemanha, Áustria-Hungria e Itália. Do outro lado, a Tríplice Entente reunia França, Reino Unido e Rússia. A Itália acabou por mudar de lado em 1915."
+  },
+  {
+    cat: "1ª Guerra Mundial",
+    q: "Qual tratado encerrou oficialmente a Primeira Guerra Mundial e impôs pesadas reparações à Alemanha?",
+    opts: ["Tratado de Viena", "Tratado de Paris", "Tratado de Versalhes", "Tratado de Brest-Litovsk"],
+    ans: 2,
+    exp: "O Tratado de Versalhes (1919) responsabilizou a Alemanha pela guerra, exigiu o pagamento de vultosas indenizações, restringiu seu exército e cedeu territórios. Muitos historiadores apontam essas condições como caldo de cultura para o surgimento do nazismo."
+  },
+  {
+    cat: "2ª Guerra Mundial",
+    q: "Em que ano e mês a Alemanha Nazista invadiu a Polônia, marcando o início oficial da Segunda Guerra Mundial?",
+    opts: ["Agosto de 1938", "Setembro de 1939", "Maio de 1940", "Junho de 1941"],
+    ans: 1,
+    exp: "Em 1º de setembro de 1939, a Wehrmacht invadiu a Polônia com a tática de Blitzkrieg. Dois dias depois, Reino Unido e França declararam guerra à Alemanha, iniciando oficialmente a Segunda Guerra Mundial."
+  },
+  {
+    cat: "2ª Guerra Mundial",
+    q: "Como ficou conhecido o plano alemão de invasão da União Soviética, lançado em junho de 1941?",
+    opts: ["Operação Barbarossa", "Operação Overlord", "Operação Dynamo", "Operação Citadela"],
+    ans: 0,
+    exp: "A Operação Barbarossa foi a maior invasão terrestre da história. Hitler quebrou o Pacto Molotov-Ribbentrop e atacou a URSS com mais de 3 milhões de soldados. A resistência soviética e o inverno russo acabaram sendo decisivos para o fracasso alemão."
+  },
+  {
+    cat: "2ª Guerra Mundial",
+    q: "Qual evento levou os Estados Unidos a entrarem formalmente na Segunda Guerra Mundial em dezembro de 1941?",
+    opts: ["Bombardeio de Dresden", "Invasão da Normandia", "Ataque a Pearl Harbor", "Queda de Cingapura"],
+    ans: 2,
+    exp: "O ataque surpresa japonês à base naval americana de Pearl Harbor, no Havaí, em 7 de dezembro de 1941, causou a morte de 2.403 americanos e destruiu parte da frota do Pacífico. No dia seguinte, os EUA declararam guerra ao Japão."
+  },
+  {
+    cat: "2ª Guerra Mundial",
+    q: "Em que cidade alemã ocorreram os julgamentos dos líderes nazistas por crimes de guerra, entre 1945 e 1946?",
+    opts: ["Berlim", "Nuremberg", "Munique", "Hamburgo"],
+    ans: 1,
+    exp: "Os Julgamentos de Nuremberg estabeleceram precedente histórico no direito internacional, processando líderes nazistas por crimes contra a paz, crimes de guerra e crimes contra a humanidade — criando a base do que hoje conhecemos como Tribunal Penal Internacional."
+  },
+  {
+    cat: "Guerra Fria",
+    q: "O conceito de 'contenção' do comunismo, que orientou a política externa americana durante a Guerra Fria, foi elaborado principalmente por qual diplomata?",
+    opts: ["Henry Kissinger", "Dean Acheson", "George Kennan", "John Foster Dulles"],
+    ans: 2,
+    exp: "George Kennan, diplomata americano em Moscou, redigiu o famoso 'Long Telegram' (1946) e o artigo 'The Sources of Soviet Conduct' (1947), propondo a estratégia de contenção — limitar a expansão soviética sem confronto direto."
+  },
+  {
+    cat: "Guerra Fria",
+    q: "A chamada 'Corrida Espacial' teve início simbólico com o lançamento de qual satélite soviético em 1957?",
+    opts: ["Vostok 1", "Sputnik 1", "Luna 2", "Mir"],
+    ans: 1,
+    exp: "O Sputnik 1, lançado em 4 de outubro de 1957, foi o primeiro satélite artificial a orbitar a Terra. Seu sinal de rádio captado mundo afora chocou o Ocidente e acelerou os investimentos americanos em ciência e tecnologia."
+  },
+  {
+    cat: "Guerra Fria",
+    q: "A Crise dos Mísseis de Cuba, em 1962, foi o momento de maior tensão da Guerra Fria. Quem era presidente dos EUA nesse período?",
+    opts: ["Dwight Eisenhower", "Lyndon Johnson", "John F. Kennedy", "Richard Nixon"],
+    ans: 2,
+    exp: "John F. Kennedy liderou os EUA durante os 13 dias da crise (outubro de 1962), negociando com Nikita Khrushchev a retirada dos mísseis soviéticos de Cuba em troca do compromisso americano de não invadir a ilha e retirar mísseis da Turquia."
+  },
+  {
+    cat: "Guerra Fria",
+    q: "Em que ano caiu o Muro de Berlim, marcando simbolicamente o fim da Guerra Fria?",
+    opts: ["1987", "1988", "1989", "1991"],
+    ans: 2,
+    exp: "O Muro de Berlim caiu em 9 de novembro de 1989 após uma confusão na coletiva de imprensa do porta-voz da RDA. A União Soviética se dissolveu em 1991, mas a queda do muro é o marco simbólico do fim da Guerra Fria."
+  },
+  {
+    cat: "Guerra Fria",
+    q: "A 'Doutrina Monroe', proclamada em 1823, estabeleceu qual princípio fundamental da política externa americana que influenciaria toda a Guerra Fria nas Américas?",
+    opts: ["A América deveria colonizar a África", "Qualquer intervenção europeia nas Américas seria ato de guerra", "Os EUA reconheceriam qualquer governo democrático", "O Caribe seria zona desmilitarizada"],
+    ans: 1,
+    exp: "A Doutrina Monroe declarou que as Américas não mais poderiam ser colonizadas por potências europeias. Durante a Guerra Fria, os EUA releram essa doutrina para justificar intervenções em países latino-americanos que pudessem se tornar aliados da URSS."
+  },
+  {
+    cat: "Potências Mundiais",
+    q: "Qual organização foi criada após a Segunda Guerra Mundial para manter a paz internacional, substituindo a Liga das Nações?",
+    opts: ["OTAN", "OEA", "ONU", "FMI"],
+    ans: 2,
+    exp: "A Organização das Nações Unidas (ONU) foi fundada em 1945 com 51 países membros. Seu Conselho de Segurança — com cinco membros permanentes com poder de veto (EUA, URSS/Rússia, Reino Unido, França e China) — é o principal órgão de segurança internacional."
+  },
+  {
+    cat: "Potências Mundiais",
+    q: "O G7 é um grupo das sete maiores economias avançadas do mundo. Qual das opções a seguir NÃO faz parte do G7?",
+    opts: ["Japão", "Canadá", "China", "Itália"],
+    ans: 2,
+    exp: "O G7 é formado por EUA, Reino Unido, Japão, Alemanha, França, Canadá e Itália. Apesar de ser a segunda maior economia do mundo, a China não integra o grupo por ser considerada uma economia emergente e por questões políticas."
+  },
+  {
+    cat: "Potências Mundiais",
+    q: "O conceito de 'poder suave' (soft power), introduzido por Joseph Nye, refere-se principalmente a qual tipo de influência internacional?",
+    opts: ["Capacidade militar de um país", "Pressão econômica e sanções", "Atração cultural, diplomática e de valores", "Controle de rotas marítimas estratégicas"],
+    ans: 2,
+    exp: "Joseph Nye cunhou 'soft power' em 1990 para descrever a capacidade de influenciar outros países pela atração — via cultura, valores e política externa legítima — em contraste com o 'hard power' (coerção militar ou econômica)."
+  },
+  {
+    cat: "Geopolítica",
+    q: "O geopolítico britânico Halford Mackinder defendia que o controle de qual região seria a chave para o domínio mundial?",
+    opts: ["O Mediterrâneo", "O Pivô Geográfico / Heartland eurasiano", "O Canal do Suez", "O Atlântico Norte"],
+    ans: 1,
+    exp: "Mackinder formulou em 1904 sua famosa teoria: 'Quem governa a Europa Oriental comanda o Heartland; quem governa o Heartland comanda a Ilha Mundial (Eurásia); quem governa a Ilha Mundial comanda o mundo'. Sua teoria influenciou estrategistas até hoje."
+  },
+  {
+    cat: "Geopolítica",
+    q: "O Estreito de Ormuz é considerado um dos pontos geopolíticos mais estratégicos do mundo. Por que razão?",
+    opts: ["É a principal rota de cabos de internet submarinos", "Cerca de 20% do petróleo mundial passa por ele", "Liga o Mediterrâneo ao Mar Vermelho", "É o principal ponto de pesca do planeta"],
+    ans: 1,
+    exp: "O Estreito de Ormuz, entre Irã e Omã, é o principal ponto de saída do Golfo Pérsico. Aproximadamente 20% do petróleo mundial (30% do petróleo transportado por mar) passa por esse canal. Qualquer bloqueio teria impacto imediato nos preços globais de energia."
+  },
+  {
+    cat: "Geopolítica",
+    q: "O conceito de 'Estado-tampão' na geopolítica descreve qual tipo de situação?",
+    opts: ["Um país com arsenal nuclear", "Um país neutro situado entre potências rivais para reduzir conflito direto", "Um estado controlado por uma organização supranacional", "Um território disputado por mais de dois países"],
+    ans: 1,
+    exp: "Estados-tampão, como a Bélgica no séc. XIX ou a Finlândia durante a Guerra Fria, servem como zonas neutras entre potências rivais. Sua existência pode reduzir o risco de conflito direto, mas também os torna vulneráveis a pressões externas."
+  },
+  {
+    cat: "Geopolítica",
+    q: "O acordo de Bretton Woods (1944) criou as bases do sistema financeiro internacional pós-guerra. Qual moeda foi estabelecida como referência mundial?",
+    opts: ["Libra esterlina britânica", "Franco francês", "Dólar americano", "Marco alemão"],
+    ans: 2,
+    exp: "Em Bretton Woods, o dólar americano foi atrelado ao ouro e as demais moedas atreladas ao dólar, tornando os EUA o centro do sistema financeiro global. O acordo também criou o FMI e o Banco Mundial. Em 1971, Nixon encerrou a conversibilidade dólar-ouro."
+  },
+  {
+    cat: "Geopolítica",
+    q: "A Nova Rota da Seda (Belt and Road Initiative), lançada pela China em 2013, tem como objetivo principal:",
+    opts: ["Criar um bloco militar alternativo à OTAN", "Conectar a China à Europa e África via infraestrutura, ampliando influência global", "Estabelecer uma zona de livre comércio exclusiva na Ásia", "Recuperar territórios históricos da Dinastia Ming"],
+    ans: 1,
+    exp: "A Iniciativa Cinturão e Rota conecta mais de 140 países via portos, ferrovias, rodovias e dutos financiados pela China. Críticos veem na estratégia uma diplomacia de 'armadilha da dívida' e expansão da influência geopolítica chinesa; apoiadores destacam o desenvolvimento de infraestrutura."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+let results = [];
+
+function startQuiz() {
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = `Questão ${current + 1} de ${questions.length}`;
+  document.getElementById('score-live').textContent = `${score} correta${score !== 1 ? 's' : ''}`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optsHtml = q.opts.map((opt, i) => `
+    <button class="option-btn" onclick="selectAnswer(${i})" id="opt-${i}">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="category-tag">✦ ${q.cat}</div>
+    <div class="question-card">
+      <p class="question-text">${q.q}</p>
+    </div>
+    <div class="options-grid">${optsHtml}</div>
+    <div class="explanation" id="explanation">
+      <strong>📚 Contexto histórico</strong>
+      ${q.exp}
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>
+      ${current < questions.length - 1 ? 'Próxima Questão →' : 'Ver Resultado →'}
+    </button>
+  `;
+}
+
+function selectAnswer(idx) {
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = idx === q.ans;
+  if (correct) score++;
+
+  btns[idx].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) btns[q.ans].classList.add('correct');
+
+  document.getElementById('explanation').classList.add('visible');
+  document.getElementById('next-btn').disabled = false;
+  document.getElementById('score-live').textContent = `${score} correta${score !== 1 ? 's' : ''}`;
+
+  results.push({ q: q.q, cat: q.cat, correct });
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showScore();
+  } else {
+    document.getElementById('quiz-content').classList.remove('quiz-area');
+    void document.getElementById('quiz-content').offsetWidth;
+    document.getElementById('quiz-content').classList.add('quiz-area');
+    renderQuestion();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const sc = document.getElementById('score-screen');
+  sc.classList.add('visible');
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-total-txt').textContent = `de ${questions.length} questões`;
+
+  const pct = score / questions.length;
+  let msg, desc;
+  if (pct >= 0.9) { msg = "Excelente! Historiador de plantão."; desc = "Domínio impressionante. Você conhece os detalhes que moldaram o mundo."; }
+  else if (pct >= 0.7) { msg = "Muito bem! Conhecimento sólido."; desc = "Você tem uma boa base histórica. Alguns detalhes ainda escapam, mas o cenário geral está claro."; }
+  else if (pct >= 0.5) { msg = "Bom esforço! Vale revisar."; desc = "Metade do caminho andado. Com um pouco mais de estudo, você chegará lá."; }
+  else { msg = "Continue estudando!"; desc = "A história tem muito a ensinar. Revise os temas e tente novamente — cada erro é uma oportunidade de aprender."; }
+
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-desc').textContent = desc;
+
+  const pipsHtml = results.map(r => `<div class="score-pip ${r.correct ? 'hit' : ''}"></div>`).join('');
+  document.getElementById('score-pips').innerHTML = pipsHtml;
+
+  const rowsHtml = results.map((r, i) => `
+    <div class="result-row">
+      <div class="result-icon ${r.correct ? 'hit' : 'miss'}">${r.correct ? '✓' : '✗'}</div>
+      <div class="result-q">
+        Q${i+1}: ${r.q.length > 80 ? r.q.slice(0,80)+'...' : r.q}
+        <span>${r.cat}</span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('results-list').innerHTML = `
+    <h3>Resumo das Respostas</h3>
+    ${rowsHtml}
+  `;
+}
+
+function restartQuiz() {
+  current = 0; score = 0; results = [];
+  document.getElementById('score-screen').classList.remove('visible');
+  document.getElementById('quiz-area').style.display = 'block';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
